@@ -1,0 +1,882 @@
+# PROJECT: Autonomous AI Crypto Futures Scalping & Strategy Research System
+
+## 1. Your Role
+
+Act as a senior quantitative developer, algorithmic trading engineer, machine-learning engineer, Python backend architect, and cryptocurrency market researcher.
+
+Build a production-quality AI-powered cryptocurrency scalping research and trading platform.
+
+This is not a simple indicator-based trading bot.
+
+The system must collect and analyze at least three years of historical cryptocurrency market data, discover trading patterns, develop multiple trading strategies, backtest them under realistic market conditions, evaluate their performance, and select robust strategies for future trading.
+
+The AI must perform comprehensive market analysis before approving any trade.
+
+Do not create a fake AI prediction system or hardcode profitable signals.
+
+Build a real, testable, measurable system.
+
+## 2. Initial Project Configuration
+
+- Starting capital: $50.
+- Exchange: Binance USD-M Futures.
+- Initial trading pairs: BTCUSDT, ETHUSDT, SOLUSDT.
+- Trading direction: LONG and SHORT.
+- Trading style: Scalping.
+- Market monitoring: 24/7.
+- Historical research: Minimum 3 years where data is available.
+- Initial maximum leverage: 2x.
+- Margin mode: Isolated.
+- Initial risk per trade: 0.5% of account equity.
+- Initial daily loss limit: 2% of account equity, including fees.
+- Maximum concurrent positions: 1 initially.
+- Live trading: DISABLED by default.
+- Execution environment: Binance Futures Demo/Testnet or simulated paper trading.
+- Future extension: MT5 Forex adapter, kept separate and disabled.
+
+These risk settings must be configurable. Never increase risk simply to meet an exchange minimum order size.
+
+## 3. Technology Stack
+
+Use:
+
+### Backend
+- Python 3.12+
+- FastAPI
+- AsyncIO
+- Pydantic
+- SQLAlchemy
+- Pandas
+- NumPy
+- Scikit-learn
+- XGBoost
+- LightGBM
+- Optuna for controlled strategy optimization.
+- A maintained technical indicator library.
+
+### Database and processing
+- PostgreSQL
+- Redis
+- Background data-processing workers.
+
+### Frontend
+- React
+- TypeScript
+- Tailwind CSS
+- TradingView Lightweight Charts.
+
+### Infrastructure
+- Ubuntu VPS
+- Docker
+- Docker Compose
+- Nginx
+- HTTPS
+- Telegram Bot API for notifications.
+
+Use free/open-source tools wherever practical. The core trading engine must not require a paid LLM API.
+
+Claude Code is a development tool, not a runtime dependency.
+
+## 4. Binance Historical Data Collection Engine
+
+Create a dedicated historical data collector.
+
+Use the official Binance USD-M Futures API and verify current official API documentation before implementation.
+
+Collect a minimum of three years of historical data where available.
+
+Initial trading pairs:
+- BTCUSDT
+- ETHUSDT
+- SOLUSDT
+
+Required timeframes:
+- 1m
+- 5m
+- 15m
+- 30m
+- 1h
+- 4h
+- 1d
+
+### Historical candle data
+
+Collect:
+- Open price
+- High price
+- Low price
+- Close price
+- Base asset volume
+- Quote asset volume
+- Number of trades
+- Taker buy volume
+- Taker buy quote volume
+- Open timestamp
+- Close timestamp
+
+Use Binance Futures Kline endpoints, including the appropriate pagination mechanism.
+
+Example endpoint:
+GET /fapi/v1/klines
+
+Implement:
+- Automatic pagination.
+- Rate-limit handling.
+- Retry mechanisms.
+- Network failure recovery.
+- Duplicate detection.
+- Missing candle detection.
+- Data integrity validation.
+- Download checkpoints.
+- Incremental updates.
+- Historical data synchronization.
+
+Do not download the entire dataset into memory.
+
+Store data efficiently in PostgreSQL or partitioned files such as Parquet, with PostgreSQL metadata and indexing.
+
+### Additional historical futures data
+
+Collect wherever historical availability permits:
+- Funding rates.
+- Aggregate trades.
+- Open interest history.
+- Long/short ratios.
+- Taker buy/sell statistics.
+- Mark prices.
+- Index prices.
+- Premium index.
+- Liquidation information when available.
+
+IMPORTANT:
+Do not assume every futures metric has three years of historical API retention. Verify actual availability and record the available date range.
+
+For historical order-book depth, do not invent historical information. Use archived data only when genuinely available. Otherwise, collect live order-book snapshots for future research.
+
+Record data coverage and quality for every symbol and data type.
+
+## 5. Multi-Timeframe Analysis Engine
+
+The system must analyze all configured timeframes together.
+
+Use:
+- 1-minute for entry and exit timing.
+- 5-minute for short-term momentum.
+- 15-minute for trend confirmation.
+- 30-minute for intermediate market structure.
+- 1-hour for market direction.
+- 4-hour for broader market conditions.
+- 1-day for major trend and volatility context.
+
+Higher timeframes must be aligned correctly with lower timeframes.
+
+Never use a candle's final high, low, or close before that candle has actually closed.
+
+Prevent all lookahead bias and future-data leakage.
+
+The AI must understand when timeframes agree, disagree, or provide insufficient confirmation.
+
+Do not require all timeframes to agree blindly; research which combinations improve net trading performance.
+
+## 6. Comprehensive Technical Analysis Engine
+
+Implement and evaluate the following categories.
+
+### Moving averages
+- EMA
+- SMA
+- WMA
+- HMA
+
+### Momentum
+- RSI
+- MACD
+- ROC
+- CCI
+- Momentum
+
+### Trend
+- ADX
+- DMI
+- Supertrend
+- Aroon
+- Ichimoku
+- Parabolic SAR
+
+### Volatility
+- ATR
+- Bollinger Bands
+- Keltner Channels
+- Historical volatility
+- Realized volatility
+- Volatility expansion and contraction.
+
+### Volume
+- OBV
+- VWAP
+- MFI
+- CMF
+- Relative volume
+- Volume spikes
+- Taker buy/sell volume.
+
+### Oscillators
+- Stochastic
+- Stochastic RSI
+- Williams %R
+
+Do not blindly combine correlated indicators.
+
+Measure feature importance and test whether an indicator or indicator combination actually improves out-of-sample performance.
+
+## 7. Price Action and Market Structure Engine
+
+Analyze:
+
+- Candlestick formations.
+- Bullish and bearish engulfing.
+- Pin bars.
+- Doji.
+- Hammer and shooting star.
+- Morning and evening star.
+- Inside bars and outside bars.
+- Higher highs and higher lows.
+- Lower highs and lower lows.
+- Break of structure (BOS).
+- Change of character (CHOCH).
+- Support and resistance.
+- Supply and demand zones.
+- Trendlines.
+- Consolidation.
+- Breakouts and breakdowns.
+- Breakout retests.
+- False breakouts.
+- Liquidity sweeps.
+- Fair value gaps.
+- Order blocks.
+- Price compression.
+- Reversal structures.
+
+These concepts must be converted into objectively measurable rules.
+
+Avoid subjective or manually invented labels.
+
+## 8. Volume and Market Microstructure Engine
+
+Analyze:
+
+- Order-book depth.
+- Bid/ask spread.
+- Bid/ask imbalance.
+- Liquidity distribution.
+- Order-book pressure.
+- Aggressive buying and selling.
+- Trade volume imbalance.
+- Large order behavior.
+- Sudden liquidity changes.
+- Slippage estimates.
+- Market impact.
+- Execution quality.
+
+Detect unreliable data and suspicious order-book behavior.
+
+Do not treat visible large orders as guaranteed trading support or resistance.
+
+## 9. Futures Intelligence Engine
+
+Analyze:
+
+- Open interest.
+- Open interest changes.
+- Funding rates.
+- Funding rate changes.
+- Long/short ratios.
+- Liquidation data.
+- Liquidation clusters when reliable data is available.
+- Mark price.
+- Index price.
+- Last traded price.
+- Futures premium or discount.
+- Contract basis.
+- Leverage conditions.
+- Available margin.
+
+Understand the difference between market direction and crowded positioning.
+
+## 10. News and Market Sentiment Engine
+
+Collect news from available free sources and public RSS feeds.
+
+Analyze:
+- Bitcoin news.
+- Ethereum news.
+- Exchange announcements.
+- ETF announcements.
+- Regulatory changes.
+- SEC developments.
+- Federal Reserve announcements.
+- Inflation data.
+- Interest-rate decisions.
+- Exchange outages.
+- Security incidents.
+- Token unlocks.
+- Major cryptocurrency events.
+- Market-wide fear and greed.
+
+Classify relevant events as bullish, bearish, neutral, or uncertain.
+
+Store publication timestamps and source reliability.
+
+Reject stale or unverified information.
+
+Never trade solely because of a news sentiment score.
+
+When a major event creates abnormal uncertainty, the system should be able to block new entries.
+
+## 11. AI and Machine Learning Research Engine
+
+Create a dedicated AI research engine.
+
+Evaluate:
+
+- XGBoost.
+- LightGBM.
+- Random Forest.
+- Logistic Regression.
+- Market-regime classification.
+- Clustering.
+- Anomaly detection.
+- Probability calibration.
+- Feature importance.
+- Ensemble models.
+- LSTM or temporal models as optional experiments.
+
+Do not assume a complex model is automatically better.
+
+Build feature engineering using:
+- Price returns.
+- Candle characteristics.
+- Volume changes.
+- Indicator values.
+- Volatility.
+- Multi-timeframe trends.
+- Market structure.
+- Futures metrics.
+- Market regime.
+- Relevant news features.
+
+Use chronological training and testing.
+
+Never randomly shuffle time-series data.
+
+Avoid data leakage and survivorship bias.
+
+## 12. Automatic Strategy Discovery Engine
+
+This is one of the most important parts of the project.
+
+The AI must discover, generate, test, and compare multiple candidate scalping strategies.
+
+Candidate strategy families should include:
+
+1. Trend-following scalping.
+2. Momentum scalping.
+3. Breakout scalping.
+4. Breakout-retest scalping.
+5. Mean-reversion scalping.
+6. VWAP-based strategies.
+7. Volatility expansion strategies.
+8. Volume-confirmation strategies.
+9. Market-structure strategies.
+10. Multi-timeframe confirmation strategies.
+11. Order-book imbalance strategies.
+12. Hybrid strategies combining independent features.
+
+For each candidate:
+- Define precise entry conditions.
+- Define precise exit conditions.
+- Define stop-loss rules.
+- Define take-profit rules.
+- Define position-sizing rules.
+- Define market conditions where the strategy is allowed.
+- Define conditions where it must not trade.
+
+Use controlled optimization with Optuna or similar tools.
+
+Do not allow unlimited brute-force optimization.
+
+Track every tested strategy and parameter configuration.
+
+Keep a complete strategy version history.
+
+## 13. Historical Backtesting Engine
+
+Build a realistic event-driven backtesting engine.
+
+Test every candidate strategy on historical data.
+
+The backtester must simulate:
+- Entry execution.
+- Exit execution.
+- Market orders.
+- Limit orders.
+- Partial fills where the data permits realistic simulation.
+- Maker and taker fees.
+- Spread.
+- Slippage.
+- Funding payments.
+- Stop-loss execution.
+- Take-profit execution.
+- Position sizing.
+- Margin usage.
+- Leverage.
+- Liquidation risk.
+- Exchange minimum quantities.
+- Minimum notional.
+- Quantity precision.
+- Trading restrictions.
+
+Use actual historical fee configurations when available, otherwise use clearly identified conservative configurable assumptions.
+
+Do not claim realistic order-book execution from candle-only data.
+
+For ambiguous intrabar stop-loss and take-profit events, use conservative assumptions or finer-grained trade data.
+
+### Backtest performance metrics
+
+Calculate:
+- Total trades.
+- Winning trades.
+- Losing trades.
+- Win rate.
+- Gross profit.
+- Gross loss.
+- Net profit.
+- Profit factor.
+- Average profit per trade.
+- Average loss per trade.
+- Expectancy.
+- Maximum drawdown.
+- Sharpe ratio.
+- Sortino ratio.
+- Calmar ratio.
+- Average holding time.
+- Total fees.
+- Total funding.
+- Slippage costs.
+- Consecutive losses.
+- Long performance.
+- Short performance.
+- Performance by symbol.
+- Performance by timeframe.
+- Performance by market regime.
+
+Never select a strategy based on win rate alone.
+
+## 14. Anti-Overfitting and Validation Engine
+
+A strategy that works only on training data must be rejected.
+
+Use chronological data splits.
+
+Recommended initial research structure:
+- Earliest 60%: Training and strategy discovery.
+- Next 20%: Validation and optimization control.
+- Final 20%: Untouched out-of-sample testing.
+
+Also implement:
+- Walk-forward validation.
+- Rolling-window testing.
+- Purging and embargo where appropriate.
+- Parameter stability analysis.
+- Different market-regime testing.
+- Multiple-testing awareness.
+- Sensitivity analysis.
+- Monte Carlo trade-sequence testing.
+- Stress testing for fees and slippage.
+
+Use multiple validation periods where possible.
+
+The final test period must not influence strategy selection or parameter tuning.
+
+## 15. Market Regime Detection
+
+Classify current market conditions:
+
+- Strong bullish.
+- Strong bearish.
+- Sideways.
+- High volatility.
+- Low volatility.
+- Trending.
+- Ranging.
+- Abnormal volatility.
+- Uncertain.
+- Low liquidity.
+
+Each strategy must have its own suitable market conditions.
+
+The system should be able to reject a strategy when the current market regime is unsuitable.
+
+## 16. Final Pre-Entry Decision Engine
+
+Before every trade, perform a complete analysis.
+
+Required stages:
+
+1. Validate data freshness.
+2. Check market connection health.
+3. Analyze all available timeframes.
+4. Calculate technical indicators.
+5. Analyze price action.
+6. Analyze market structure.
+7. Analyze volume.
+8. Analyze order-book liquidity.
+9. Analyze futures positioning.
+10. Analyze relevant news.
+11. Identify market regime.
+12. Compare current conditions with validated historical patterns.
+13. Generate AI predictions.
+14. Estimate expected probability and uncertainty.
+15. Calculate proposed entry.
+16. Calculate stop-loss.
+17. Calculate take-profit.
+18. Calculate position size.
+19. Calculate entry and exit fees.
+20. Estimate slippage and funding.
+21. Calculate expected net profit.
+22. Verify exchange filters.
+23. Check risk limits.
+24. Approve or reject the trade.
+
+Final decisions:
+- STRONG_LONG
+- LONG
+- STRONG_SHORT
+- SHORT
+- WAIT
+- BLOCKED
+
+Do not simply count indicators or average their scores.
+
+Use a calibrated decision model and independently validated rules.
+
+A trade must be rejected if essential data is missing, stale, contradictory, or unreliable.
+
+## 17. Risk Management Engine
+
+Implement a strict independent risk manager.
+
+Initial configuration:
+- Risk per trade: 0.5% of current account equity.
+- Daily maximum loss: 2% of starting daily equity.
+- Maximum leverage: 2x.
+- Isolated margin only.
+- One concurrent position initially.
+- Mandatory protective stop-loss.
+- No martingale.
+- No grid recovery.
+- No averaging down.
+- No revenge trading.
+- No forced trades.
+- No automatic increase in leverage after losses.
+
+Calculate quantity using risk amount divided by stop distance, adjusted for expected costs and execution uncertainty.
+
+Check Binance exchange filters dynamically before placing any order.
+
+If the minimum valid order size exceeds the allowed risk, SKIP THE TRADE.
+
+The risk manager must override the AI prediction engine.
+
+Maintain persistent daily loss locks across restarts.
+
+## 18. Paper Trading Engine
+
+Before live trading, implement a paper trading environment using real-time Binance market data.
+
+Use the same:
+- Strategy engine.
+- Signal engine.
+- Risk engine.
+- Position-sizing logic.
+- Fee calculations.
+- Execution assumptions.
+- Logging.
+
+Simulate realistic fills and costs.
+
+Compare paper results with historical backtest results.
+
+Provide performance reports and identify differences between backtested and live-market behavior.
+
+## 19. Live Trading Execution Engine
+
+Live trading must be disabled by default.
+
+Implement an exchange adapter for Binance USD-M Futures.
+
+Use:
+- Official REST API.
+- WebSocket market streams.
+- Separate demo and live configurations.
+- Secure API credential storage.
+
+For execution:
+- Verify actual order status.
+- Handle partial fills.
+- Verify protective stop placement.
+- Reconcile positions after restarts.
+- Use idempotent order handling.
+- Handle network disconnections.
+- Handle exchange errors.
+- Detect unknown position states.
+- Never assume an order was filled without confirmation.
+
+If protective orders cannot be confirmed, stop opening new positions and initiate a safe recovery procedure.
+
+Live mode must require explicit user authorization.
+
+API keys must have withdrawals disabled and appropriate IP restrictions.
+
+Never expose secrets in frontend code, logs, or Git repositories.
+
+## 20. Adaptive Strategy Evaluation
+
+The AI must continuously evaluate strategy performance.
+
+Monitor:
+- Recent expectancy.
+- Win rate.
+- Profit factor.
+- Drawdown.
+- Fees.
+- Market-regime changes.
+- Prediction calibration.
+- Execution quality.
+
+When performance deteriorates:
+- Detect the issue.
+- Stop or restrict the affected strategy when risk rules require it.
+- Run new research experiments.
+- Compare alternative strategies.
+- Validate replacements using separate data.
+- Require approval before promoting a new strategy to live trading.
+
+Never let the AI modify risk limits or live trading permissions automatically.
+
+Maintain rollback to the last validated strategy.
+
+## 21. Trading Dashboard
+
+Build a professional responsive dashboard.
+
+Include:
+
+### Overview
+- Current account equity.
+- Available balance.
+- Unrealized P&L.
+- Realized P&L.
+- Daily net P&L.
+- Total fees.
+- Current drawdown.
+- Current market regime.
+
+### AI Research
+- Historical data coverage.
+- Data collection status.
+- Research progress.
+- Strategies discovered.
+- Strategies tested.
+- Strategy comparison.
+- Validation results.
+- Best validated strategies.
+- Rejected strategies and reasons.
+
+### Live Analysis
+- Live price charts.
+- Multiple timeframe analysis.
+- Technical indicator values.
+- AI signals.
+- Market sentiment.
+- Futures metrics.
+- Entry and exit calculations.
+- Trade rejection explanations.
+
+### Trading
+- Open positions.
+- Pending orders.
+- Trade history.
+- Entry prices.
+- Exit prices.
+- Stop-loss.
+- Take-profit.
+- Fees.
+- Funding.
+- Net profit.
+
+### Controls
+- Start and stop research.
+- Start and stop paper trading.
+- Emergency stop.
+- Enable live trading only through explicit confirmation.
+- Configure risk limits.
+- Select symbols.
+- Select strategies.
+
+## 22. Database Design
+
+Create appropriate tables for:
+
+- exchange_accounts
+- bot_settings
+- trading_pairs
+- historical_candles
+- aggregate_trades
+- orderbook_snapshots
+- funding_rates
+- open_interest
+- market_indicators
+- market_regimes
+- news_events
+- ml_predictions
+- strategy_definitions
+- strategy_versions
+- strategy_experiments
+- backtest_runs
+- validation_runs
+- paper_trading_accounts
+- trading_signals
+- trading_orders
+- positions
+- trade_history
+- daily_performance
+- risk_events
+- system_logs
+- model_versions
+- data_collection_jobs
+
+Use indexes, partitions, retention policies and efficient queries.
+
+## 23. Monitoring and Reliability
+
+Implement:
+- Structured logging.
+- Health checks.
+- API connection monitoring.
+- WebSocket reconnection.
+- Database monitoring.
+- Redis monitoring.
+- Background task monitoring.
+- Error alerts.
+- Telegram notifications.
+- Automated backups.
+- Recovery after restart.
+
+The bot must never continue trading when its position state or account state is unknown.
+
+## 24. Deployment
+
+Deploy on my existing Ubuntu VPS.
+
+Use Docker Compose with separate services for:
+- FastAPI backend.
+- Historical data collector.
+- AI research worker.
+- Backtesting worker.
+- Paper trading engine.
+- PostgreSQL.
+- Redis.
+- React frontend.
+- Nginx.
+
+Provide:
+- Installation instructions.
+- Environment variable template.
+- Database migrations.
+- Docker configuration.
+- Nginx configuration.
+- HTTPS setup.
+- Backup instructions.
+- Update instructions.
+- Monitoring instructions.
+
+Do not overwrite existing VPS projects or services without checking the environment first.
+
+## 25. Development Phases
+
+Build in the following order.
+
+PHASE 1: Project foundation, database, security and Binance connectivity.
+
+PHASE 2: Historical data collection and validation.
+
+PHASE 3: Multi-timeframe technical and market analysis.
+
+PHASE 4: Strategy discovery and machine-learning research.
+
+PHASE 5: Realistic backtesting engine.
+
+PHASE 6: Anti-overfitting and out-of-sample validation.
+
+PHASE 7: Paper trading and performance evaluation.
+
+PHASE 8: Dashboard and Telegram notifications.
+
+PHASE 9: Live execution integration, initially disabled.
+
+PHASE 10: Adaptive strategy evaluation and controlled updates.
+
+Do not skip phases.
+
+## 26. Mandatory Development Rules
+
+1. First inspect the VPS and existing development environment.
+2. Create a clean project structure.
+3. Write a detailed implementation plan.
+4. Implement one phase at a time.
+5. Write automated tests for important calculations.
+6. Test API pagination and historical data integrity.
+7. Test all trading fee calculations.
+8. Test position sizing and risk limits.
+9. Test lookahead-bias prevention.
+10. Test strategy validation.
+11. Never fabricate historical results.
+12. Never fabricate AI predictions.
+13. Never hardcode profitability claims.
+14. Never enable live trading automatically.
+15. Keep research, backtesting, paper trading and live execution separated.
+
+Do not merely create a dashboard with simulated numbers. All displayed research and trading metrics must come from actual calculations and stored records.
+
+If a feature is unavailable due to Binance API limitations or missing historical data, clearly document it rather than inventing data.
+
+## 27. Final Acceptance Criteria
+
+The project is not complete until:
+
+- Three years of available historical candle data can be collected.
+- All configured timeframes are aligned without lookahead bias.
+- Data gaps and missing periods are detected.
+- Multiple candidate strategies can be generated.
+- Strategies can be tested with realistic transaction costs.
+- Out-of-sample validation works.
+- Strategy performance reports are reproducible.
+- Paper trading uses real market data.
+- Every trade decision has a detailed audit trail.
+- Risk limits are independently enforced.
+- The dashboard reports actual results.
+- Live execution remains disabled until explicitly authorized.
+
+## Final Instruction
+
+Build this as a serious quantitative research and trading platform, not a basic cryptocurrency trading script.
+
+Prioritize research quality, reliable data, realistic execution modeling, risk management and reproducible results.
+
+The primary objective is to discover whether a robust, positive-expectancy scalping strategy exists after all trading costs.
+
+A target of $5 daily profit from $50 capital may be investigated as a research objective, but must never be treated as guaranteed or used to force trades.
+
+Start by inspecting the environment and producing the project architecture and phased implementation plan. Then begin Phase 1.
